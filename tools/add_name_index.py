@@ -5,29 +5,45 @@ import html, json, re
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
-src = (root / 'index.html').read_text(encoding='utf-8')
-m = re.search(r'const DATA = ', src)
-i = m.end()
-j = i
-depth = 0
-instr = False
-esc = False
-while j < len(src):
-    ch = src[j]
-    if instr:
-        if esc: esc = False
-        elif ch == '\\': esc = True
-        elif ch == '"': instr = False
-    else:
-        if ch == '"': instr = True
-        elif ch == '{': depth += 1
-        elif ch == '}':
-            depth -= 1
-            if depth == 0:
-                j += 1
-                break
-    j += 1
-DATA = json.loads(src[i:j])
+data_dir = root / 'data'
+if (data_dir / 'core.json').is_file() or (data_dir / 'places.json').is_file():
+    # 2026-12-14 경량화 이후 — 본문 데이터는 data/*.json 에 있다.
+    DATA = {}
+    for fn in ('core.json', 'deals.json', 'places.json'):
+        f = data_dir / fn
+        if not f.is_file():
+            continue
+        obj = json.loads(f.read_text(encoding='utf-8'))
+        if fn == 'places.json':
+            DATA['places'] = obj
+        elif fn == 'deals.json':
+            DATA['deals'] = obj
+        else:
+            DATA.update(obj)
+else:
+    src = (root / 'index.html').read_text(encoding='utf-8')
+    m = re.search(r'const DATA = ', src)
+    i = m.end()
+    j = i
+    depth = 0
+    instr = False
+    esc = False
+    while j < len(src):
+        ch = src[j]
+        if instr:
+            if esc: esc = False
+            elif ch == '\\': esc = True
+            elif ch == '"': instr = False
+        else:
+            if ch == '"': instr = True
+            elif ch == '{': depth += 1
+            elif ch == '}':
+                depth -= 1
+                if depth == 0:
+                    j += 1
+                    break
+        j += 1
+    DATA = json.loads(src[i:j])
 
 def names(lst):
     out = []
