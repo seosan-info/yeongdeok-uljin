@@ -4,6 +4,10 @@
     <loc>https://seosan-info.github.io/yeongdeok-uljin/</loc>
   </url>
   <url>
+    <loc>https://seosan-info.github.io/yeongdeok-uljin/special.html</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
     <loc>https://seosan-info.github.io/yeongdeok-uljin/guide/</loc>
     <lastmod>2026-12-14</lastmod>
   </url>
@@ -118,11 +122,5 @@
   <url>
     <loc>https://seosan-info.github.io/yeongdeok-uljin/guide/dong/jipum-myeon/</loc>
     <lastmod>2026-12-14</lastmod>
-  </url>
-  <url>
-    <loc>https://seosan-info.github.io/yeongdeok-uljin/special.html</loc>
-    <lastmod>2026-12-14</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
   </url>
 </urlset>
