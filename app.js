@@ -812,7 +812,10 @@ const bandOf = t => { const h = parseInt(String(t).slice(0, 2), 10); return h < 
 const ROUTE_SET = new Set(ROUTE_NOS);
 const routeKey = no => String(no || '').replace(/[^0-9]/g, '');
 /* 네이버지도 버스: 영덕·울진 시내버스 실시간 위치(노선별 도착·차량 위치) */
-const naverBusUrl = no => 'https://map.naver.com/p/search/' + encodeURIComponent('영덕·울진 ' + no + '번 버스');
+/* 버스 노선·실시간 위치: 모바일은 네이버지도 모바일 버스 검색, PC는 네이버지도 PC 검색 */
+const naverBusHref = q => { const e = encodeURIComponent(q); return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'https://m.map.naver.com/bus/search?query=' + e : 'https://map.naver.com/p/search/' + e; };
+const naverBusUrl = no => naverBusHref('영덕·울진 ' + no + '번 버스');
+const naverBusFromK = (k, no) => { let q = ''; if (k) { const m = /^https:\/\/map\.naver\.com\/p\/search\/(.+)$/.exec(k) || /^https:\/\/map\.kakao\.com\/\?q=(.+)$/.exec(k); if (m) { try { q = decodeURIComponent(m[1]); } catch(e){} } } return q ? naverBusHref(q) : naverBusUrl(no); };
 function liveBtn(no, cls){
   const k = routeKey(no);
   if (!k) return '';
@@ -1513,7 +1516,7 @@ function cityRouteCard(r){
     ${r.note ? `<p class="desc" style="color:var(--ink3);font-size:12.5px">${r.note}</p>` : ''}
     ${ROUTE_SET.has(String(r.no))
       ? `<div class="acts"><button class="btn solid" type="button" data-route="${r.no}">${svg('pin')}노선도</button>${liveBtn(r.no, 'btn')}</div>`
-      : `<div class="acts"><a class="btn solid" href="https://map.naver.com/p/search/${encodeURIComponent((r.gu || '영덕') + ' ' + r.no + '번 버스')}" target="_blank" rel="noopener">${svg('pin')}네이버지도 노선 보기</a></div>`}
+      : `<div class="acts"><a class="btn solid" href="${naverBusHref((r.gu || '영덕') + ' ' + r.no + '번 버스')}" target="_blank" rel="noopener">${svg('pin')}네이버지도 노선 보기</a></div>`}
   </article>`;
 }
 
@@ -3250,7 +3253,7 @@ function bmOpen(no){
     const r = rs.routes.find(x => x.no === no);
     if (!r) return bmDynRoute(no);
     bmSub.textContent = r.type || '시내버스';
-    bmKakao.href = (r.k || naverBusUrl(no));
+    bmKakao.href = naverBusFromK(r.k, no);
     if (r.cs.length > 1){
       bmList.innerHTML = r.cs.map((c, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-course="${i}">${rlEsc(c.f)} → ${rlEsc(c.t)}</button>`).join('');
     }
