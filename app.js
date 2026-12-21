@@ -879,11 +879,12 @@ function renderCity(){
   const rows = BUS.city || [];
   el.count.innerHTML = `<span class="where">영덕·울진 버스</span> <b>${rows.length}</b>개 노선을 정리했습니다`;
   const cards = rows.map(cityRouteCard).join('');
-  el.list.innerHTML = ''
+  el.list.innerHTML = nsShell()
     + `<h2 class="grp" style="--tint:#e8f1f6;--c:#2f6b8f"><span class="gi">${svg('bus')}</span>영덕·울진 버스 ${rows.length}개 노선<span class="gn">첫차 · 막차</span><span class="rule"></span></h2>`
     + `<p class="nstop-guide" style="margin:0 0 10px">${B_NOTE_CITY}</p>`
     + `<div class="grid">${cards}</div>`
     + `<p class="nstop-upd" style="margin-top:14px">출처 · ${B_SRC_CITY}</p>`;
+  nstopBind();
 }
 
 /* ── 영덕터미널 출발 노선: 검색 · 시간대/종류 필터 · 카드 ───────────── */
