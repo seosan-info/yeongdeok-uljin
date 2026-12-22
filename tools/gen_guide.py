@@ -278,6 +278,11 @@ def site_info(repo: Path, data: dict) -> dict:
     m = re.search(r"<title>(.*?)</title>", src, re.S)
     title = re.sub(r"\s+", " ", m.group(1)).strip() if m else repo.name
     label = re.split(r"\s+[—–|]\s+", title)[0].strip()
+    # 2026-12-22: title 키워드 튜닝("{지역} 심야약국·… 생활정보 | …") 이후 키워드 꼬리가 라벨로 들어가지 않게 절단
+    for kw in (" 심야약국", " 야간약국"):
+        if kw in label:
+            label = label.split(kw)[0].strip()
+            break
     for suf in (" 생활정보", "생활정보"):
         if label.endswith(suf):
             label = label[: -len(suf)].strip()
@@ -419,7 +424,8 @@ class Site:
         self.info = site_info(repo, self.data)
         self.label = self.info["label"]
         self.title = self.info["title"]
-        self.display = re.split(r"\s+[—–|]\s+", self.title)[0].strip()
+        # 2026-12-22: 히어로 <p class="site"> 문구도 키워드 꼬리 없는 라벨 기준으로 통일
+        self.display = self.label + " 생활정보"
         self.about = self.info["about"]
         self.base = self.info["base"]
         self.updated = self.info["updated"]
